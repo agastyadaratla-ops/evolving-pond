@@ -136,5 +136,34 @@ final class World {
     }
 
 
+    // Measuring Evolution
+    void recordAim(double ahead){
+        aimSeen++;
+        if (ahead > Math.cos(Math.PI / 4)) {
+            aimHits++;
+        }
+    }
+
+    private void saveSample(){
+        if (aimSeen > 0){
+            aimHistory.add((double) aimHits / aimSeen);
+        }
+        aimSeen = 0;
+        aimHits = 0;
+
+        if (aimHistory.size() >= CHART_PONTS) {
+            for (int = 0; i < CHART_POINTS / 2; i++) {
+                double pair = aimHistory.get(i) + aimHistory.remove(i + 1);
+                aimHistory.set(i, pair / 2);
+                }
+            sampleEvery *= 2;
+        }
+    }
+
+    
+
+    
+
+
 
 }
