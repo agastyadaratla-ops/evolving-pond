@@ -174,4 +174,15 @@ final class World {
         return (int) Math.round((now / before - 1) * 100);
     }
 
+    // Fix for creature swimming off edge
+    static double wrap(double value, double size){
+        return ((value % size) + size) % size;
+    }
+
+    static double wrapDelta(double delta, double size){
+        if (delta > size / 2) return delta - size;
+        if (delta < -size / 2) return delta + size;
+        return delta;
+    }
+
 }
