@@ -57,5 +57,36 @@ final class Creature {
         return energy <= 0 || age > Config.MAX_AGE;
     }
 
-    void step (){}
+    void step (World world){
+        age++;
+
+        Plant food = world.neaestPlant(x, y, sight());
+        double distance = Double.MAX_VALUE;
+        double side = 0;
+        double ahead = 0;
+        double closeness = 0;
+
+        if (food != null) {
+            double dx = World.wrapDelta(food.x() - x, Config.WIDTH);
+            double dy = World.wrapDelta(food.y() - y, Config.HEIGHT);
+            double angle = Math.atan2(dy, dx) - heading;
+            distance = Math.hypot(dx, dy);
+            side = Math.sin(angle);
+            ahead = Math.cos(angle);
+            closeness = 1 - distance / sight();
+            world.recordAim(ahead);
+        }
+
+        double hunger = 1 - energy / Config.BIRTH_ENERGY;
+
+        brain.think(side, ahead, closeness, hunger);
+
+        heading += brain.turn() * Config.TURN_RATE;
+        speed = brain.swim() * genes.speed() * Config.TOP_SPEED;
+        x = World.wrap(x + Math.cos(heading) * speed, Config.WIDTH);
+        y = World.wrap(y + Math.sin(heading) * speed, Config.HEIGHT);
+
+        double effort = brain.swim() * genes.speed();
+        energy -= Config.LIVING_COST * genes.size() + Config.SWIM_COST * effort * effort + Config.SIGHT_COST * genes.sight();
+    }
 }
