@@ -88,5 +88,24 @@ final class Creature {
 
         double effort = brain.swim() * genes.speed();
         energy -= Config.LIVING_COST * genes.size() + Config.SWIM_COST * effort * effort + Config.SIGHT_COST * genes.sight();
+
+        if (distance < reach()) {
+            world.eat(food);
+            energy += Config.MEAL_ENERGY;
+            meals++;
+        }
+    }
+
+    Creature giveBirth(double mutation, Random random) {
+        energy /= 2;
+        children++;
+        return new Creature(
+            x,y,
+            random.nextDouble(2 * Math.PI),
+            energy,
+            brain.mutated(mutation, random),
+            genes.mutated(mutation, random),
+            generation + 1
+        );
     }
 }
