@@ -40,4 +40,22 @@ final class Creature {
             1
         );
     }
+
+    double radius(){
+        return Config.RADIUS * genes.size();
+    }
+
+    double sight(){
+        return Config.SIGHT * genes.sight();
+    }
+
+    double reach(){
+        return radius() * 1.5;
+    }
+
+    boolean isDead(){
+        return energy <= 0 || age > Config.MAX_AGE;
+    }
+
+    void step (){}
 }
