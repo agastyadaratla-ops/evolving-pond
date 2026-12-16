@@ -103,5 +103,38 @@ final class World {
         return nearest;
     }
 
+    void eat(Plant plant){
+        plants.remove(plant);
+    }
+
+    //Click Behaviour
+
+    void click(double x, double y){
+        Creature hit = null;
+        double best = 24 * 24;
+        for (Creature creature : creatures) {
+            double dx = wrapDelta(creature.x - x, Config.WIDTH);
+            double dy = wrapDelta(creature.y - y, Config.HEIGHT);
+            double distance = dx * dx + dy * dy;
+            if (distance < best) {
+                best = distance;
+                hit = creature;
+            }
+        }
+        if (hit != null){
+            watched = hit;
+            return;
+        }
+        for (int = 0; i < 12; i++){
+            addPlant(x + radnom.nextGaussian() * 25, y + random.nextGaussian() * 25);
+
+        }
+    }
+
+    void watchOldest(){
+            watched = creatures.stream().max(Comparator.comparingInt(c -> c.age)).orElse(null);
+    }
+
+
 
 }
