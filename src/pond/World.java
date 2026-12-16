@@ -66,4 +66,42 @@ final class World {
     if (watched == null || watched.isDead()) {
         watchOldest();
     }
+    if (ticks % sampleEvery == 0) {
+        saveSample();
+    }
+
+    //Plants
+
+    private void growthPlant(){
+        if (!plants.isEmpty() && random.nextDouble() < 0.6) {
+            Plant parent = plants.get(random.nextInt(plants.size()));
+            addPlant(parent.x() + random.nextGaussian() * 40, parent.y() + random.nextGaussian() * 40);
+        }else{
+            addPlant(random.nextDouble(Confgi.WIDTH), random.nextDouble(Config.HEIGHT));
+
+        }
+    }
+
+    private void addPlant(double x, double y) {
+        if (plants.size() < Config.MAX_PLANTS) {
+            plants.add(new Plant(wrap(x, Config.WIDTH), wrap(y, Config.HEIGHT)));
+        }
+    }
+
+    Plant nearestPlant(double x, double y, double range) {
+        Plant nearest = null;
+        double best = range * range;
+        for (Plant plant : plants){
+            double dx = wrapDelta(plant.x() - x, Config.WIDTH);
+            double dy = wrapDelta(plant.y() - y, Config.HEIGHT);
+            double distance = dx * dx + dy * dy;
+            if (distance < best){
+                best = distance;
+                nearest = plant;
+            }
+        }
+        return nearest;
+    }
+
+
 }
