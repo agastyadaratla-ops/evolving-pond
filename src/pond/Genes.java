@@ -25,7 +25,11 @@ record Genes(double size, double speed, double sight, double hue) {
 
     }
 
-    private static double nudge (double gene, double amount, Random random){
+    private static double nudge(double gene, double amount, Random random){
         return clamp(gene * (1 + random.nextGaussian() * 0.2 * amount), 0.4, 0.2);
+    }
+
+    private static double clamp(double value,  double min, double max) {
+        return Math.max(min, Math.min(max, value));
     }
 }
