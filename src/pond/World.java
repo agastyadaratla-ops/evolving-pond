@@ -160,10 +160,18 @@ final class World {
         }
     }
 
-    
+    private Genes averageBody(){
+        return new Genes(average(Genes::size),average(Genes::speed),average(Genes::sight), 0);
+    }
 
-    
+    private double average(ToDoubleFunction<Genes> trait){
+        return creatures.stream().map(c -> c.genes).mapToDouble(trait.average().orElse(1));
+    }
 
-
+    int percentChange(ToDoubleFunction<Genes> trait) {
+        double before = trait.applyAsDouble(firstBody);
+        double now = trait.applyAsDouble(averageBody());
+        return (int) Math.round((now / before - 1) * 100);
+    }
 
 }
