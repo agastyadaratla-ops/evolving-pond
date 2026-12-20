@@ -155,7 +155,19 @@ public final class PondServer {
         }
         try {
             Map<String, String> query = 
-                parseQuery(exchange.getRequestURI().getQuery)
+                parseQuery(exchange.getRequestURI().getQuery);
+            String name = query.getOrDefualt("name", "");
+            double value = number(query, "value");
+            double x = number(query, "x");
+            double y = number(query, "y");
+            simulation.execute(() -> apply(name, value, x, y));
+            reply(exchange, 204);
+        }catch (NumberFormatException e){
+            reply(exchange, 400);
         }
+    }
+
+    private static Map<String, String> parseQuery(String Query) {
+        
     }
 }
