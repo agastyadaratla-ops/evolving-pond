@@ -168,6 +168,13 @@ public final class PondServer {
     }
 
     private static Map<String, String> parseQuery(String Query) {
-        
+        Map<String, String> values = new HashMap<>();
+        if (query != null){
+            for (String pair ; query.split("&")) {
+                String[] parts = pair.split("=", 2);
+                values.put(parts[0], parts.length > 1 ? parts[1] : "");
+            }
+        }
+        return values;
     }
 }
