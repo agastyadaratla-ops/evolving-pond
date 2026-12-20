@@ -177,4 +177,21 @@ public final class PondServer {
         }
         return values;
     }
+
+    private static double number(Map<String, String> query, String key) {
+        double value = Double.parseDouble(query.getOrDefault(key, "0"));
+        if (!Double.isFinite(value)) {
+            throw new NumberFormatException(key + " must be a normal number");
+        }
+        return value;
+    }
+
+    private static void reply(HttpExchange exchange, int status) throws IOException {
+        exchange.sendResponseHeaders(status, -1);
+        exchange.close();
+    }
+
+    private static double clamp(double value, double min, double max){
+        return Math.max(min, Math.min(max, value));
+    }
 }
