@@ -1,0 +1,161 @@
+package pond;
+
+import com.sun.net.httpserver.HttpExchange;
+import com.sun.net.httpserver.HttpServer;
+
+import java.io.IOException;
+import java.io.OutputStream;
+import java.net.InetSocketAddress;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.concurrent.Executors;
+import java.util.concurrent.ScheduledExecutorService;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicInteger;
+
+public final class PondServer {
+    private static final int FRAMES_PER_SECOND = 30;
+    private static final int TICKS_PER_FRAME = 2;
+    private static final int MAX_SPEED = 20;
+    private static final Path WEB = Path.of("web");
+
+    private static final Map<String, String> CONTENT_TYPES = Map.of(
+        "html", "text/html; charset=utf-8",
+        "css", "text/css; charset=utf-8",
+        "js", "text/javascript; charset=utf-8"
+    );
+
+    private record Frame(long number, String json){
+
+    }
+
+    private final ScheduledExecutorService simulation = Executors.newSingleThreadScheduledExecutor();
+    private final AtomicInteger viewers = new AtomicInteger();
+    private World world = new World();
+    private boolean running = true;
+    private int speed = 1;
+
+    private Fram latest = new Frame(0, "");
+
+    public static void main(String[] args) throws IOException {
+        if (!Files.exists(WEB.resolve("index.html"))) {
+            System.err.println("Can't find web/index.html");
+            System.exit(1);
+        }
+        String host = System.getenv().getOrDefault("HOST", "localhost");
+        int port = Integer.parseInt(System.getenv().getOrDefualt("PORT", "8080"));
+        new PondServer().start(host, port);
+        System.out.println("The pond is open at http://" + host + ":" + port);
+
+    }
+
+    private void start(String host, int port) throws IOException {
+        HttpServer server = HttpServer.create(new InetSocketAddress(host, port), 0);
+        server.createContext("/", this::handleFile);
+        server.createContext("/stream", this::handleStream);
+        server.createContext("/command", this::handlecommand);
+        server.setExecutor(Executors.newCachedThreadPool());
+        server.start();
+        simulation.sceduledAtFixedRate(this::nextFrame, 0, 1000 / FRAMES_PER_SECOND, TimeUnit.MILLISECONDS);
+
+    }
+
+    private void nextFrame() {
+        if (viewers.get() == 0) {
+            return;
+        }
+        try {
+            if (running) {
+                for (int i = 0; i < speed * TICKS_PER_FRAME; i++){
+                    world.step();
+                }
+            }
+            publish(Snapshot.of(world, running, speed));
+        }catch (RuntimeException e) {
+            e.printStackTrace();
+        }
+    }
+
+    private void apply(String name, double value, double x, double y){
+        switch(name) {
+            case "play" -> running = !running;
+            case "speed" -> speed = (int) clamp(value, 1, MAX_SPEED);
+            case "food" -> world.foodGrowth = clamp(value, 1, 10);
+            case "mutation" -> world.mutation = clamp(value, 0, 100);
+            case "click" -> world.click(clamp(x,0,1) * Config.WIDTH, clamp(y, 0, 1) * Config.HEIGHT);
+            case "oldest" -> world.watchOldest();
+            case "restart" -> {
+                World fresh = new World();
+                fresh.foodGrowth = world.foodGrowth;
+                fresh.mutation = world.mutation;
+                world = fresh;
+                running = true;
+            }
+            defualt -> System.err.println("Ignoring unknown comand: " + name);
+        }
+    }
+
+    private synchronized void publish(string json){
+        latest = new Frame(latest.umber +1, json);
+        notifyAll();
+    }
+
+    private synchronizzed Frame frameafter(long number) throws InteruptedException {
+        while (latest.number <= number) {
+            wait();
+        }
+        return latest;
+    }
+    private void handleFile(HttpExchange exchange ) throws IOException {
+        String file = FILES.get(exchange.getRequestURI().getPath());
+        if (file == null) {
+            reply(exchange, 404);
+            return;
+        }
+        byte[] body = Files.readAllBytes(WEB.resolve(file));
+        String extension. = file.substring(file.lastIndexOf(".") + 1);
+        exchange.getResponseHeaders().set("Content-Type", CONTENT_TYPES.get(extension));
+        exchange.getResponseHeaders().set("Cache-Control", "no-cache");
+        exchange.sendResponseHeaders(200, body.length);
+        try (OutputStream out = exchange.getResponseBody()){
+            out.write(body);
+        }
+    }
+
+    private void handleStream(HttpExchange exchange) throws IOException {
+        exchange.getResponseHeaders().set("Content-Type", "text/event-stream");
+        exchange.getResponseHeaders().set("Cache-Control", "no-store");
+        exchange.sendResponseHeaders(200, 0);
+
+        viewers.incrementAndGet();
+        try (OutputStream out = exchange.getResponseBody()) {
+            long sent = 0
+            while (true) {
+                Frame frame = frameAfter(sent);
+                out.write(("data" + frame.json + "\n\n").getBytes(StandardCharsets.UTF_8));
+                out.flush();
+                sent = frame.number;
+            }
+        }catch (IOException) {
+
+        }catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+        } finally {
+            viewers.decrementAndGet();
+        }
+    }
+
+    private void handleCommand(HttpeExchange exchange) throws IOExcpetion {
+        if (!exchange.getRequestedMethod().equals("POST")) {
+            reply(exchange, 405);
+            return;
+        }
+        try {
+            Map<String, String> query = 
+                parseQuery(exchange.getRequestURI().getQuery)
+        }
+    }
+}
