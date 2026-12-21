@@ -1,0 +1,113 @@
+:root{
+    color-scheme: dark;
+    --deep: #06292d;
+    --water: #0d4a4f;
+    --raised: #17595c;
+    --foam: #ecf7f0;
+    -glass: #8fd0c8;
+    --coral: #ff7f5e;
+
+}
+
+* { box-sizing: border-box; min-width: 0}
+
+body {
+    margin: 0;
+    background: var(--deep);
+    color: var(--foam);
+    font: 16px/1.5 Rubik, "Trebuchet MS", sans-serif;
+}
+
+h1, h2, h3, p, dl, dd, ul {margin: 0; padding: 0;}
+h1{font-size: clamp(32px, 4vw, 42px); line-height: 1.05;}
+h2 {font-size: 22px; line-height: 1.2;}
+h3 {font-size: 16px; margin-top: 24px; }
+:focus-visible {outline: 3px solid var(--foam); outline-offset: 2px;}
+
+main { display: grid;}
+header { padding: 24px 20px 20px; }
+header p { margin-top: 10px; max-width: 60ch; }
+.controls {padding: 20px;}
+.panel {padding: 28px 20px}
+
+@media (min-width: 640px){
+    main{ grid-template-columns: 1fr 1fr;}
+    header, .pond, .controls { grid-column: 1 / -1; }
+}
+
+@media (min-width: 1000px ){
+    main { grid-template-columns: 1fr 1fr 240px; grid-template-rows: auto 1fr auto; }
+    .pond {grid-area: 1 / 1 / 3 / 3; }
+    header { grid-area: 1 / 3; padding: 28px 24px 12px; }
+    .conrtols { grid-area: 2 / 3; padding: 12px 24px; }
+    .panel {grid-row: 3; padding: 32px 24px 40px; }
+    .panel:last-child {grid-column: 2 / -1; }
+}
+
+.pond {
+    position: relative;
+    aspect-ratio: 16 / 9;
+    overflow: hidden;
+    background: 
+        radial-gradient(circle at 24% 30%, #1f7573, transparent 40%),
+        radial-gradient(circle at 70% 64%, #186564, transparent 44%),
+        var(--water);
+}
+
+#pond { display: block; width: 100%; height: 100%; cursor: pointer; }
+
+.pad { position: absolute; width: 21%; pointer-events: none; }
+.pad-top { top: -9%; right: -5%; }
+.pad-low { bottom: -13%; left: -4%; transform: rotate(150deg) scale(.8); }
+.pad-shadow { fill: #052226; opacity: .45; }
+.pad-leaf { fill: #4f9a4a; }
+.pad-shade { fill: #3d8244; }
+.pad-veins { fill: none; stroke: #7dbb62; stroke-width: 3; stroke-linecap: round; }
+
+#offline {
+    position: absolute; inset: auto 0 0;
+    padding: 12px 20px;
+    background: var(--coral); color: #2b0d05; font-weight: 500; text-align: center;
+}
+
+dl { display: flex; gap: 24px; margin-bottom: 18px; }
+dt { font-size: 14px; color: var(--glass); }
+dd { font-size: 30px; font-weight: 700; line-height: 1.1; font-variant-numeric: tabular-nums; }
+
+button {
+    min-height: 44px; padding: 0 18px;
+    border: 0; border-radius: 22px;
+    background: var(--raised); color: var(--foam);
+    font: 500 16px Rubik, "Trebuchet MS", sans-serif;
+    cursor: pointer;
+}
+
+button:hover { background: #1f6f71;}
+button[aria-pressed="true"] { background: var(--foam); color: var(--deep); }
+#play, #play:hover { background: var(--coral); color: #2b0d05; min-width: 88px; }
+
+.buttons { display: flex; flex-wrap:wrap; gap: 8px; margin-bottom: 14px; }
+.buttons .speed { padding: 0 14px; }
+
+label { display: flex; justify-content: space-between; max-width: 420px; }
+output { font-weight: 700; }
+input[type="range"] { display: block; width: 100%; max-width: 420px; height: 34px; margin: 0 0 6px; accent-color: var(--coral);}
+.controls p { margin-top: 12px; color: var(--glass);}
+
+.panel {background: #0a3539; }
+.panel p { margin-top: 6px; color: var(--glass); }
+.panel svg { display: block; width: 100%; height: 220px; margin-top: 16px;}
+.panel text { fill: var(--foam); font-size: 14px; }
+#brain { height: 260px }
+#oldest { margin-top: 16px }
+
+.grid { stroke: var(--raised); }
+.luck { stroke: var(--glass); stroke-width: 2; stroke-dasharray: 6 6;}
+.score { fill: none; stroke: var(--coral); stroke-width:3; stroke-linejoin: round; }
+
+#body { list-style: none; margin-top: 6px; }
+#body  li { display: grid; grid-template-columns: 76px 1fr 52px; gap: 12px; align-items: center; min-height: 30px;}
+#body b { text-align: right; }
+.bar { position: relative; height: 10px; border-radius: 5px; background: var(--raised); }
+.bar i { position: absolute; top: 0; height: 10%; border-radius: 5px; background: var(--coral); }
+.bar::after { content: ""; position: absolute; left: 50%; top: -4px; width: 2px; height: 18px; background: var(--foam);}
