@@ -23,7 +23,53 @@
                     <path class="pad-veins" d="M100 100 L60 18 M100 100 L12 84 M100 100 L34 164 M100 100 L104 191 M100 100 L128 13"/>
                 </svg>
 
+                <svg class="pad pad low" viewbox="0 0 200 200" aria-hidden="true">
+                    <path class="pad-shadow" d="M106 112 L196 92 A92 92 0 1 0 190 148 Z"/>
+                    <path class="pad-leaf" d="M100 100 L190 80 A92 92 0 1 0 184 136 Z"/>
+                    <path class="pad-shade" d="M100 100 L84 136 A92 92 0 0 1 20 146 Z"/>
+                    <path class="pad-veins" d="M100 100 L60 18 M100 100 L34 164 M100 100 L104 191 M100 L128 13"/>
+                </svg>
+                <p id="offline" hidden>Can't reach the pond. Is the Server running?</p>
+
+            </section>
+
+            <section class="controls">
+                <dl>
+                    <div><dt>Creatures</dt><dd id=creatures>0</dd></div>
+                    <div><dt>Food</dt><dd id=plants>0</dd></div>
+                    <div><dt>Generation</dt><dd id=generation>0</dd></div>
+                </dl>
+                <div class="button">
+                    <button id="play">Pause</button>
+                    <button class="speed" data-speed="1">1x</button>
+                    <button class="speed" data-speed="5">5x</button>
+                    <button class="speed" data-speed="20">20x</button>
+                </div>
+                <label for="food">Food growth <output id="foodValue"></output></label>
+                <input id="food" type="range" min="1" max="10">
+                <label for="mutation">Mutation <output id="mutationValue"></output></label>
+                <input id="mutation" type="range" min="0" max="100" step="5">
+                <button id="restart">Start a new pond</button>
+                <p>Click a creature to see its brain. Click open water to drop food.</p>
+            </section>
+
+            <section class="panel">
+                <h2>Are they learning to find food?</h2>
+                <p>How often a creature that can see food is pointed at it. Pure luck scores 25%</p>
+                <svg id="chart" role="img" aria-label="Line chart of how often creatuers point at food"></svg>
+                <h3>How the average body has changed</h3>
+                <ul id="body"></ul>
+            </section>
+
+            <section class="panel">
+                <h2>Inside one brain</h2>
+                <p id="about"></p>
+                <svg id="brain" role="img" aria-label="Diagram of the watched creature's neural network"></svg>
+                <p>orange is positive and blue-green is negative. Thick lines matter more, and bright dots are firing now</p>
+                <button id="oldest">Watch the oldest creature</button>
             </section>
         </main>
+
+        <script src="app.js"></script>
     </body>
 </html>
