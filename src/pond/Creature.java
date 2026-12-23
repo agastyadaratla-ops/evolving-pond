@@ -3,7 +3,7 @@ package pond;
 import java.util.Random;
 
 final class Creature {
-    private static int nextID = 1;
+    private static int nextId = 1;
 
     final int id = nextId++;
     final Brain brain;
@@ -60,7 +60,7 @@ final class Creature {
     void step (World world){
         age++;
 
-        Plant food = world.neaestPlant(x, y, sight());
+        Plant food = world.nearestPlant(x, y, sight());
         double distance = Double.MAX_VALUE;
         double side = 0;
         double ahead = 0;

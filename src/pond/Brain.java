@@ -6,7 +6,7 @@ final class Brain {
     static final int INPUTS = 5;
     static final int HIDDEN = 5;
     static final int OUTPUTS = 2;
-    static final int WEIGHTS = INPUT * HIDDEN + HIDDEN * OUTPUTS;
+    static final int WEIGHTS = INPUTS * HIDDEN + HIDDEN * OUTPUTS;
 
     final double[] weights;
     final double[] inputs = new double[INPUTS];
@@ -40,7 +40,7 @@ final class Brain {
         for (int t = 0; t < to.length; t++) {
             double sum = 0;
             for (double signal : from) {
-                sum += signal * weight[w++];
+                sum += signal * weights[w++];
             }
             to[t] = Math.tanh(sum);
         }

@@ -10,7 +10,7 @@ final class World {
     private static final int CHART_POINTS = 200;
 
     final List<Plant> plants = new ArrayList<>();
-    final List<Creatures> creatures = new ArrayList<>();
+    final List<Creature> creatures = new ArrayList<>();
     final List<Double> aimHistory = new ArrayList<>();
 
     double foodGrowth = 5;
@@ -74,12 +74,12 @@ final class World {
 
     //Plants
 
-    private void growthPlant(){
+    private void growPlant(){
         if (!plants.isEmpty() && random.nextDouble() < 0.6) {
             Plant parent = plants.get(random.nextInt(plants.size()));
             addPlant(parent.x() + random.nextGaussian() * 40, parent.y() + random.nextGaussian() * 40);
         }else{
-            addPlant(random.nextDouble(Confgi.WIDTH), random.nextDouble(Config.HEIGHT));
+            addPlant(random.nextDouble(Config.WIDTH), random.nextDouble(Config.HEIGHT));
 
         }
     }
@@ -153,7 +153,7 @@ final class World {
         aimSeen = 0;
         aimHits = 0;
 
-        if (aimHistory.size() >= CHART_PONTS) {
+        if (aimHistory.size() >= CHART_POINTS) {
             for (int i = 0; i < CHART_POINTS / 2; i++) {
                 double pair = aimHistory.get(i) + aimHistory.remove(i + 1);
                 aimHistory.set(i, pair / 2);
@@ -167,7 +167,7 @@ final class World {
     }
 
     private double average(ToDoubleFunction<Genes> trait){
-        return creatures.stream().map(c -> c.genes).mapToDouble(trait.average().orElse(1));
+        return creatures.stream().map(c -> c.genes).mapToDouble(trait).average().orElse(1);
     }
 
     int percentChange(ToDoubleFunction<Genes> trait) {

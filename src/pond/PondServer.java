@@ -22,6 +22,11 @@ public final class PondServer {
     private static final int MAX_SPEED = 20;
     private static final Path WEB = Path.of("web");
 
+    private static final Map<String, String> FILES = Map.of(
+            "/", "index.html",
+            "/style.css", "style.css",
+            "/app.js", "app.js");
+
     private static final Map<String, String> CONTENT_TYPES = Map.of(
         "html", "text/html; charset=utf-8",
         "css", "text/css; charset=utf-8",
@@ -38,7 +43,7 @@ public final class PondServer {
     private boolean running = true;
     private int speed = 1;
 
-    private Fram latest = new Frame(0, "");
+    private Frame latest = new Frame(0, "");
 
     public static void main(String[] args) throws IOException {
         if (!Files.exists(WEB.resolve("index.html"))) {
@@ -46,7 +51,7 @@ public final class PondServer {
             System.exit(1);
         }
         String host = System.getenv().getOrDefault("HOST", "localhost");
-        int port = Integer.parseInt(System.getenv().getOrDefualt("PORT", "8080"));
+        int port = Integer.parseInt(System.getenv().getOrDefault("PORT", "8080"));
         new PondServer().start(host, port);
         System.out.println("The pond is open at http://" + host + ":" + port);
 
@@ -56,10 +61,10 @@ public final class PondServer {
         HttpServer server = HttpServer.create(new InetSocketAddress(host, port), 0);
         server.createContext("/", this::handleFile);
         server.createContext("/stream", this::handleStream);
-        server.createContext("/command", this::handlecommand);
+        server.createContext("/command", this::handleCommand);
         server.setExecutor(Executors.newCachedThreadPool());
         server.start();
-        simulation.sceduledAtFixedRate(this::nextFrame, 0, 1000 / FRAMES_PER_SECOND, TimeUnit.MILLISECONDS);
+        simulation.sceduleAtFixedRate(this::nextFrame, 0, 1000 / FRAMES_PER_SECOND, TimeUnit.MILLISECONDS);
 
     }
 
@@ -98,7 +103,7 @@ public final class PondServer {
         }
     }
 
-    private synchronized void publish(string json){
+    private synchronized void publish(String json){
         latest = new Frame(latest.umber +1, json);
         notifyAll();
     }
@@ -148,7 +153,7 @@ public final class PondServer {
         }
     }
 
-    private void handleCommand(HttpeExchange exchange) throws IOExcpetion {
+    private void handleCommand(HttpeExchange exchange) throws IOException {
         if (!exchange.getRequestedMethod().equals("POST")) {
             reply(exchange, 405);
             return;
@@ -156,7 +161,7 @@ public final class PondServer {
         try {
             Map<String, String> query = 
                 parseQuery(exchange.getRequestURI().getQuery);
-            String name = query.getOrDefualt("name", "");
+            String name = query.getOrDefault("name", "");
             double value = number(query, "value");
             double x = number(query, "x");
             double y = number(query, "y");
