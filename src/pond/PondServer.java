@@ -89,7 +89,7 @@ public final class PondServer {
             case "play" -> running = !running;
             case "speed" -> speed = (int) clamp(value, 1, MAX_SPEED);
             case "food" -> world.foodGrowth = clamp(value, 1, 10);
-            case "mutation" -> world.mutation = clamp(value, 0, 100);
+            case "mutation" -> world.mutation = clamp(value, 0, 100) / 100;
             case "click" -> world.click(clamp(x,0,1) * Config.WIDTH, clamp(y, 0, 1) * Config.HEIGHT);
             case "oldest" -> world.watchOldest();
             case "restart" -> {
@@ -140,7 +140,7 @@ public final class PondServer {
             long sent = 0;
             while (true) {
                 Frame frame = frameAfter(sent);
-                out.write(("data" + frame.json + "\n\n").getBytes(StandardCharsets.UTF_8));
+                out.write(("data: " + frame.json + "\n\n").getBytes(StandardCharsets.UTF_8));
                 out.flush();
                 sent = frame.number;
             }
@@ -154,13 +154,13 @@ public final class PondServer {
     }
 
     private void handleCommand(HttpExchange exchange) throws IOException {
-        if (!exchange.getRequestedMethod().equals("POST")) {
+        if (!exchange.getRequestMethod().equals("POST")) {
             reply(exchange, 405);
             return;
         }
         try {
             Map<String, String> query = 
-                parseQuery(exchange.getRequestURI().getQuery);
+                parseQuery(exchange.getRequestURI().getQuery());
             String name = query.getOrDefault("name", "");
             double value = number(query, "value");
             double x = number(query, "x");
