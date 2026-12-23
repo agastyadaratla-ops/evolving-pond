@@ -94,7 +94,7 @@ public final class PondServer {
                 world = fresh;
                 running = true;
             }
-            defualt -> System.err.println("Ignoring unknown comand: " + name);
+            default -> System.err.println("Ignoring unknown comand: " + name);
         }
     }
 
@@ -103,7 +103,7 @@ public final class PondServer {
         notifyAll();
     }
 
-    private synchronizzed Frame frameafter(long number) throws InteruptedException {
+    private synchronized Frame frameAfter(long number) throws InterruptedException {
         while (latest.number <= number) {
             wait();
         }
@@ -116,7 +116,7 @@ public final class PondServer {
             return;
         }
         byte[] body = Files.readAllBytes(WEB.resolve(file));
-        String extension. = file.substring(file.lastIndexOf(".") + 1);
+        String extension = file.substring(file.lastIndexOf(".") + 1);
         exchange.getResponseHeaders().set("Content-Type", CONTENT_TYPES.get(extension));
         exchange.getResponseHeaders().set("Cache-Control", "no-cache");
         exchange.sendResponseHeaders(200, body.length);
@@ -132,14 +132,14 @@ public final class PondServer {
 
         viewers.incrementAndGet();
         try (OutputStream out = exchange.getResponseBody()) {
-            long sent = 0
+            long sent = 0;
             while (true) {
                 Frame frame = frameAfter(sent);
                 out.write(("data" + frame.json + "\n\n").getBytes(StandardCharsets.UTF_8));
                 out.flush();
                 sent = frame.number;
             }
-        }catch (IOException) {
+        }catch (IOException e) {
 
         }catch (InterruptedException e) {
             Thread.currentThread().interrupt();
@@ -170,7 +170,7 @@ public final class PondServer {
     private static Map<String, String> parseQuery(String Query) {
         Map<String, String> values = new HashMap<>();
         if (query != null){
-            for (String pair ; query.split("&")) {
+            for (String pair : query.split("&")) {
                 String[] parts = pair.split("=", 2);
                 values.put(parts[0], parts.length > 1 ? parts[1] : "");
             }

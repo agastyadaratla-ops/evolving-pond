@@ -4,7 +4,7 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Random;
-import java.util,function.ToDoubleFunction;
+import java.util.function.ToDoubleFunction;
 
 final class World {
     private static final int CHART_POINTS = 200;
@@ -41,14 +41,13 @@ final class World {
 
     void step() {
         ticks ++;
-        growth += foodGrowth * config.PLANTS_PER_TICK;
+        growth += foodGrowth * Config.PLANTS_PER_TICK;
         while (growth >= 1){
             growth--;
-            growPlant()
+            growPlant();
         }
-    }
 
-    List<Creature> babies = new ArrayList<>();
+        List<Creature> babies = new ArrayList<>();
     for (Creature creature : creatures) {
         creature.step(this);
         boolean hasRoom = creatures.size() + babies.size() < Config.MAX_CREATURES;
@@ -60,7 +59,7 @@ final class World {
     creatures.removeIf(Creature::isDead);
     creatures.addAll(babies);
 
-    if (creatures.size() > config.MIN_CREATURES && ticks % 20 == 0){
+    if (creatures.size() < Config.MIN_CREATURES && ticks % 20 == 0){
         creatures.add(Creature.random(random));
     }
     if (watched == null || watched.isDead()) {
@@ -69,6 +68,9 @@ final class World {
     if (ticks % sampleEvery == 0) {
         saveSample();
     }
+    }
+
+    
 
     //Plants
 
@@ -125,8 +127,8 @@ final class World {
             watched = hit;
             return;
         }
-        for (int = 0; i < 12; i++){
-            addPlant(x + radnom.nextGaussian() * 25, y + random.nextGaussian() * 25);
+        for (int i = 0; i < 12; i++){
+            addPlant(x + random.nextGaussian() * 25, y + random.nextGaussian() * 25);
 
         }
     }
@@ -152,7 +154,7 @@ final class World {
         aimHits = 0;
 
         if (aimHistory.size() >= CHART_PONTS) {
-            for (int = 0; i < CHART_POINTS / 2; i++) {
+            for (int i = 0; i < CHART_POINTS / 2; i++) {
                 double pair = aimHistory.get(i) + aimHistory.remove(i + 1);
                 aimHistory.set(i, pair / 2);
                 }
