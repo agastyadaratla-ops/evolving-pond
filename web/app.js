@@ -147,5 +147,71 @@ function drawChart() {
     const left = 46;
     const right = width - 50;
     const yFor = percent => bottom - (percent / 100) * (bottom - 12);
+
+    let html = [0, 50, 100].map(percent =>
+        `<line class="grid" x1="${left}" x2="${right}" y1="${yFor(percent)}" y2="${yFor(percent)}"/>
+     <text x="${left - 8}" y="${yFor(percent) + 4}" text-anchor="end">${percent}%</text>`
+    ).join("");
+      html += `<line class="luck" x1="${left}" x2="${right}" y1="${yFor(25)}" y2="${yFor(25)}"/>
+     <text x="${right}" y="${yFor(25) + 20}" text-anchor="end">Pure luck</text>`;
+
+     const scores = pond.aim;
+     if (scores.length > 2){
+        html += `<text x="${(left + right) / 2}" y="${yFor(70)}" text-anchor="middle">First results in a few seconds</text>`;
+     }else {
+        const xFor = i => left + (i / (scores.length - 1)) * (right -left);
+        const last = scores[scores.length - 1];
+        html += `<polyline class="score" points="${scores.map((s, i) => `${xFor(i)},${yFor(s)}`).join(" ")}"/>
+     <text x="${right + 8}" y="${yFor(last) + 5}">${last}%</text>`;
+
+     }
+     svg.innerHtml = html;
 }
+
+function drawBody() {
+  $("body").innerHTML = Object.entries(pond.body).map(([name, change]) => {
+    const length = Math.min(50, Math.abs(change) / 2);    // a 100% change fills half the bar
+    const start = change < 0 ? 50 - length : 50;
+    return `<li>${name}<span class="bar"><i style="left:${start}%;width:${length}%"></i></span>
+      <b>${change > 0 ? "+" : ""}${change}%</b></li>`;
+  }).join("");
+}
+
+function drawBrain(creature) {
+  const plural = (count, one, many) => `${count} ${count === 1 ? one : many}`;
+  $("about").textContent = `Creature ${creature.id}, generation ${creature.generation}. `
+    + `${plural(creature.seconds, "second", "seconds")} old, `
+    + `${plural(creature.meals, "meal", "meals")}, ${plural(creature.children, "child", "children")}.`;
+
+   const  svg = $("brain");
+   const width = svg.clientWidth();
+   const height = svg.clientHeight();
+   const column = (count, x) => Array.from({ length: count}, (_, i) => ({ x, y: (height / count) * (i + 0.5 )}));
+   const inputs = column(creature.hidden.length, (130 + width - 60) / 2);
+   const outputs = column(creature.outputs.length, width - 60);
+   const color = value => value > 0 ? "var(--coral)" : "var(--glass)";
+   
+   let html = "";
+   let w = 0;
+   for (const [from, to] of [[inputs, hidden], [hidden, outputs]]) {
+    for (const end of to) {
+        for (const dtart of from) {
+            const weight = creature.weights[w++];
+            html += '<line x1="${start.x}" y1="${start.y}" x2="${end.x}" y2="${end.y}" stroke="${color(weight)}" stroke-width="${Math.min(6, Math.abs(weight) * 2)}" opacity=".55"/>';
+        }
+    }
+   }
+
+   const dots = (spots, signals) => spots.map((spot, i) => 
+    `<circle cx="${spot.x}" cy="${spot.y}" r="11" fill="#06292d"/>
+     <circle cx="${spot.x}" cy="${spot.y}" r="11" fill="${color(signals[i])}"
+       opacity="${Math.min(1, 0.15 + Math.abs(signals[i]))}"/>`
+    ).join("");
+
+    html += dots(inputs, creature.inputs) + dots(hidden, creature.hidden) + dots(outputs, creature.outputs);
+
+    
+
+}
+
 
