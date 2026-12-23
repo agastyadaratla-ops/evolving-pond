@@ -210,8 +210,15 @@ function drawBrain(creature) {
 
     html += dots(inputs, creature.inputs) + dots(hidden, creature.hidden) + dots(outputs, creature.outputs);
 
-    
+    html += INPUT_NAMES.map((name, i) =>
+    `<text x="112" y="${inputs[i].y + 5}" text-anchor="end">${name}</text>`
+    ).join("");
 
+    html += OUTPUT_NAMES.map((name, i) =>
+       `<text x="${width - 42}" y="${outputs[i].y + 5}">${name}</text>`  
+    ).join("");
+
+    svg.innerHTML = html;
 }
 
 
