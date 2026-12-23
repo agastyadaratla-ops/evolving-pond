@@ -64,7 +64,7 @@ public final class PondServer {
         server.createContext("/command", this::handleCommand);
         server.setExecutor(Executors.newCachedThreadPool());
         server.start();
-        simulation.sceduleAtFixedRate(this::nextFrame, 0, 1000 / FRAMES_PER_SECOND, TimeUnit.MILLISECONDS);
+        simulation.scheduleAtFixedRate(this::nextFrame, 0, 1000 / FRAMES_PER_SECOND, TimeUnit.MILLISECONDS);
 
     }
 
@@ -104,7 +104,7 @@ public final class PondServer {
     }
 
     private synchronized void publish(String json){
-        latest = new Frame(latest.umber +1, json);
+        latest = new Frame(latest.number +1, json);
         notifyAll();
     }
 
@@ -153,7 +153,7 @@ public final class PondServer {
         }
     }
 
-    private void handleCommand(HttpeExchange exchange) throws IOException {
+    private void handleCommand(HttpExchange exchange) throws IOException {
         if (!exchange.getRequestedMethod().equals("POST")) {
             reply(exchange, 405);
             return;
@@ -172,9 +172,9 @@ public final class PondServer {
         }
     }
 
-    private static Map<String, String> parseQuery(String Query) {
+        private static Map<String, String> parseQuery(String query) {
         Map<String, String> values = new HashMap<>();
-        if (query != null){
+        if (query != null) {
             for (String pair : query.split("&")) {
                 String[] parts = pair.split("=", 2);
                 values.put(parts[0], parts.length > 1 ? parts[1] : "");
