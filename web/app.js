@@ -190,6 +190,7 @@ function drawBrain(creature) {
    const column = (count, x) => Array.from({ length: count}, (_, i) => ({ x, y: (height / count) * (i + 0.5 )}));
    const inputs = column(creature.inputs.length, 130);
    const hidden = column(creature.hidden.length, (130 + width - 60) / 2);
+   const outputs = column(creature.outputs.length, width - 60);
    const color = value => value > 0 ? "var(--coral)" : "var(--glass)";
    
    let html = "";
