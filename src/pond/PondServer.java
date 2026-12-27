@@ -143,7 +143,7 @@ public final class PondServer {
         exchange.sendResponseHeaders(200, 0);
 
         viewers.incrementAndGet();
-        try (OutputStream out = gzip ? new GZIPOutStream(exchange.getResponseBody(), true) : exchange.getResponseBody()) {
+        try (OutputStream out = gzip ? new GZIPOutputStream(exchange.getResponseBody(), true) : exchange.getResponseBody()) {
             long sent = 0;
             while (true) {
                 Frame frame = frameAfter(sent);
