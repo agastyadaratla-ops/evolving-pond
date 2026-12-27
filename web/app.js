@@ -220,6 +220,10 @@ function drawBrain(creature) {
        `<text x="${width - 42}" y="${outputs[i].y + 5}">${name}</text>`  
     ).join("");
 
+    setInterval(() => {
+        if (document.visibilityState === "visible") send("ping");
+    }, 5 * 60 * 1000);
+
     svg.innerHTML = html;
 }
 

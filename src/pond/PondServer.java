@@ -15,6 +15,7 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
+import java.util.zip.GZIPOutputStream;
 
 public final class PondServer {
     private static final int FRAMES_PER_SECOND = 30;
@@ -92,6 +93,7 @@ public final class PondServer {
             case "mutation" -> world.mutation = clamp(value, 0, 100) / 100;
             case "click" -> world.click(clamp(x,0,1) * Config.WIDTH, clamp(y, 0, 1) * Config.HEIGHT);
             case "oldest" -> world.watchOldest();
+            case "ping" -> {}
             case "restart" -> {
                 World fresh = new World();
                 fresh.foodGrowth = world.foodGrowth;
@@ -133,10 +135,15 @@ public final class PondServer {
     private void handleStream(HttpExchange exchange) throws IOException {
         exchange.getResponseHeaders().set("Content-Type", "text/event-stream");
         exchange.getResponseHeaders().set("Cache-Control", "no-store");
+        String accepts = exchange.getRequestHeaders().getFirst("Accept-Encoding");
+        boolean gzip = accepts != null && accepts.contains("gzip");
+        if (gzip) {
+            exchange.getResponseHeaders().set("Content-Encoding", "gzip");
+        }
         exchange.sendResponseHeaders(200, 0);
 
         viewers.incrementAndGet();
-        try (OutputStream out = exchange.getResponseBody()) {
+        try (OutputStream out = gzip ? new GZIPOutStream(exchange.getResponseBody(), true) : exchange.getResponseBody()) {
             long sent = 0;
             while (true) {
                 Frame frame = frameAfter(sent);
